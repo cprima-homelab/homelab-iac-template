@@ -1,0 +1,8 @@
+# DietPi WiFi configuration
+# Template — rendered by bootstrap/dietpi/render.sh
+
+aWIFI_SSID[0]='${DIETPI_WIFI_SSID}'
+aWIFI_KEY[0]='${DIETPI_WIFI_KEY}'
+aWIFI_KEYMGR[0]='WPA-PSK'
+aWIFI_SSID[1]=''
+aWIFI_KEY[1]=''

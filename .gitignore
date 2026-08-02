@@ -21,5 +21,6 @@ uv.lock
 Thumbs.db
 Desktop.ini
 
-# Secrets
+# Secrets and rendered bootstrap output
 .env
+bootstrap/*/output/

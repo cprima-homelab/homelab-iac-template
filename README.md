@@ -23,22 +23,33 @@ shape a real household's data fills in.
 
 | Directory | Contents |
 |---|---|
-| `roster/` | Real inventory — devices, interfaces, cables, IPAM, circuits. Structured according to the schema in [`cprima-homelab/soho-infra-model`](https://github.com/cprima-homelab/soho-infra-model) (same relative file layout: `device_roles.yaml`, `physical/`, `circuits/`, `ipam/`). |
+| `bootstrap/` | First-boot config templates per device type (DietPi, etc.). Copy `.env.example` to `.env`, run `just render-bootstrap`, copy `output/` to the SD card. |
+| `roster/` | Real inventory — devices, interfaces, cables, IPAM, circuits. Structured according to the schema in [`cprima-homelab/infra-schema`](https://github.com/cprima-homelab/infra-schema) (same relative file layout: `device_roles.yaml`, `physical/`, `circuits/`, `ipam/`). |
+| `states/` | Salt state files. Mounted by `control-plane` via gitfs. `top.sls` maps minion IDs to state trees. |
 | `pillar/` | Desired state — Salt pillar data (VLANs, firewall rules, DNS records, hostnames) that Salt applies to your devices. |
-| `evidence/` | Raw collector output with provenance metadata (source, timestamp, device slug). Unlike `soho-infra-model` (which must hold zero instance data since it's the public machinery repo), evidence **is** meant to be committed here — this is the private repo, this is where real data belongs. |
+| `evidence/` | Raw collector output with provenance metadata (source, timestamp, device slug). Unlike `infra-schema` (which must hold zero instance data since it's the public machinery repo), evidence **is** meant to be committed here — this is the private repo, this is where real data belongs. |
+
+## Bootstrap a new node (DietPi example)
+
+```bash
+cd bootstrap/dietpi
+cp .env.example .env          # fill in hostname, SSH key, Salt master IP, …
+just render-bootstrap         # writes output/ (gitignored)
+# copy output/* to the boot partition of the DietPi SD card
+```
 
 ## Validating roster/ against the schema
 
-`soho-infra-model` owns the schema (`schema/`, `data/_enums.yaml`) and the
+`infra-schema` owns the schema (`schema/`, `data/_enums.yaml`) and the
 validator (`tools/preview.py`). This template doesn't vendor a copy —
 point the validator at your fork's `roster/` instead of its own `data/`:
 
 ```bash
-# from a checkout of cprima-homelab/soho-infra-model, alongside your fork
-uv run tools/preview.py --model ../your-fork/roster --schema schema
+just validate-roster          # requires infra-schema checked out alongside this repo
+# or directly:
+uv run tools/preview.py --model ../your-fork/roster
 ```
 
-(`--model`/`--schema` CLI flags are not wired up yet as of this template's
-current state — `tools/preview.py` in `soho-infra-model` still hardcodes
-its own `data/`/`schema/` paths. Cross-repo validation is a known gap,
-deferred rather than solved with a premature abstraction.)
+(`--schema` defaults to `infra-schema`'s own `schema/`, and enums always
+resolve from `infra-schema`'s `data/_enums.yaml` regardless of `--model`
+— your fork's `roster/` never needs its own copy of either.)

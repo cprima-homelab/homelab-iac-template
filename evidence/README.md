@@ -14,8 +14,8 @@ schema for the exact envelope shape.
 
 **This directory is meant to be committed here.** That's the whole
 point of this being a private fork rather than the public
-`soho-infra-model` repo — real evidence belongs in your own private
-history, not in shared machinery. `soho-infra-model` gitignores an
+`infra-schema` repo — real evidence belongs in your own private
+history, not in shared machinery. `infra-schema` gitignores an
 `evidence/` directory entirely for exactly this reason; this template
 does not.
 
